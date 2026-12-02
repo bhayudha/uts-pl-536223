@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: UTS Katalog Buku - Favorites API
+  version: 1.0.0
+  description: Kontrak API untuk fitur Favorit / Wishlist Buku (maksimal 3 favorit aktif per pengguna).
+
+servers:
+  - url: http://localhost:8000
+    description: Local / Docker Compose Backend
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+
+  schemas:
+    FavoriteItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        user_id:
+          type: integer
+          example: 1
+        buku_id:
+          type: integer
+          example: 5
+        buku:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 5
+            judul:
+              type: string
+              example: Clean Code
+            penulis:
+              type: string
+              example: Robert C. Martin
+        created_at:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Maksimal 3 buku favorit telah tercapai.
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/favorites:
+    get:
+      summary: Ambil daftar buku favorit milik pengguna yang sedang login
+      responses:
+        '200':
+          description: Daftar favorit berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FavoriteItem'
+        '401':
+          description: Tidak terautentikasi (Bearer token tidak ada / tidak valid)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Tambahkan buku ke daftar favorit pengguna
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - buku_id
+              properties:
+                buku_id:
+                  type: integer
+                  example: 5
+      responses:
+        '201':
+          description: Buku berhasil ditambahkan ke favorit
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Buku ditambahkan ke favorit.
+                  data:
+                    $ref: '#/components/schemas/FavoriteItem'
+        '401':
+          description: Tidak terautentikasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validasi gagal, buku sudah difavoritkan, atau kuota maksimal 3 favorit tercapai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/favorites/{buku_id}:
+    delete:
+      summary: Hapus buku dari daftar favorit pengguna
+      parameters:
+        - name: buku_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Buku berhasil dihapus dari favorit
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Buku dihapus dari favorit.
+        '401':
+          description: Tidak terautentikasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Buku tidak ditemukan di daftar favorit pengguna
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
