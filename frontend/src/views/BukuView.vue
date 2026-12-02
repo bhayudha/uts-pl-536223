@@ -2,10 +2,17 @@
   <div style="max-width: 800px; margin: 30px auto; padding: 20px;">
     <div style="display: flex; justify-content: space-between; align-items: center;">
       <h2>Manajemen Data Buku</h2>
-      <button @click="handleLogout" style="padding: 8px 15px; background: #ff4d4d; color: white; border: none; border-radius: 4px; cursor: pointer;">
-        Logout
-      </button>
+      <div>
+        <span style="margin-right: 12px; font-weight: bold;">Favorit: {{ favoriteIds.length }}/3</span>
+        <button @click="handleLogout" style="padding: 8px 15px; background: #ff4d4d; color: white; border: none; border-radius: 4px; cursor: pointer;">
+          Logout
+        </button>
+      </div>
     </div>
+
+    <p v-if="favoriteError" style="color: #dc3545; background: #f8d7da; padding: 10px; border-radius: 4px; margin-bottom: 12px;">
+      {{ favoriteError }}
+    </p>
 
     <!-- Form Tambah / Edit Buku -->
     <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
@@ -46,6 +53,9 @@
           <td>{{ item.tahun_terbit }}</td>
           <td>Rp {{ Number(item.harga).toLocaleString() }}</td>
           <td>
+            <button @click="toggleFavorite(item.id)" style="margin-right: 5px; background: #ffc107; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">
+              {{ isFavorite(item.id) ? '★ Hapus Favorit' : '☆ Favorit' }}
+            </button>
             <button @click="editBuku(item)" style="margin-right: 5px;">Edit</button>
             <button @click="deleteBuku(item.id)" style="color: red;">Hapus</button>
           </td>
@@ -65,6 +75,8 @@ import api from '../api';
 
 const router = useRouter();
 const bukuList = ref([]);
+const favoriteIds = ref([]);
+const favoriteError = ref('');
 const isEditing = ref(false);
 const editingId = ref(null);
 
@@ -75,6 +87,31 @@ const form = ref({
   tahun_terbit: '',
   harga: ''
 });
+
+const fetchFavorites = async () => {
+  try {
+    const response = await api.get('/favorites');
+    favoriteIds.value = (response.data.data || []).map((fav) => fav.buku_id);
+  } catch (error) {
+    // Abaikan jika belum ada favorit
+  }
+};
+
+const isFavorite = (bukuId) => favoriteIds.value.includes(bukuId);
+
+const toggleFavorite = async (bukuId) => {
+  favoriteError.value = '';
+  try {
+    if (isFavorite(bukuId)) {
+      await api.delete(`/favorites/${bukuId}`);
+    } else {
+      await api.post('/favorites', { buku_id: bukuId });
+    }
+    await fetchFavorites();
+  } catch (error) {
+    favoriteError.value = error.response?.data?.message || 'Gagal memperbarui favorit.';
+  }
+};
 
 const fetchBuku = async () => {
   try {
@@ -134,5 +171,8 @@ const handleLogout = async () => {
   router.push('/login');
 };
 
-onMounted(fetchBuku);
+onMounted(() => {
+  fetchBuku();
+  fetchFavorites();
+});
 </script>
