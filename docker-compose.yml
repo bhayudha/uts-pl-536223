@@ -1,6 +1,6 @@
 services:
   db:
-    image: mysql:8.0
+    image: mysql:8.0.40
     container_name: uts_pl_db
     restart: always
     environment:
@@ -62,7 +62,7 @@ services:
     container_name: uts_pl_frontend
     restart: always
     ports:
-      - "80:80"
+      - "80:8080"
     depends_on:
       - backend
     networks:

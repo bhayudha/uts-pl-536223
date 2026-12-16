@@ -1,6 +1,12 @@
-/vendor
-/node_modules
-.env
 .git
 .github
+.gitignore
+.env
+.env.*
+node_modules
+vendor
 tests
+phpunit.xml
+storage/logs/*
+*.md
+.DS_Store
