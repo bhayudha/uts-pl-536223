@@ -1,4 +1,4 @@
-FROM php:8.4.4-cli-alpine AS builder
+FROM php:8.4.28-cli-alpine3.24 AS builder
 
 RUN apk add --no-cache git unzip zip libzip-dev \
     && docker-php-ext-install zip pdo_mysql
@@ -16,9 +16,10 @@ COPY . .
 RUN composer dump-autoload --optimize \
     && rm -rf tests .env
 
-FROM php:8.4.4-cli-alpine
+FROM php:8.4.28-cli-alpine3.24
 
-RUN apk add --no-cache libzip-dev \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache libzip-dev \
     && docker-php-ext-install zip pdo_mysql \
     && addgroup -g 1001 -S laravel \
     && adduser -u 1001 -S laravel -G laravel

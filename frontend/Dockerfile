@@ -13,7 +13,10 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Sajikan hasil build dengan Nginx non-root (unprivileged)
-FROM nginxinc/nginx-unprivileged:1.27.3-alpine AS production-stage
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine3.24 AS production-stage
+
+USER root
+RUN apk upgrade --no-cache
 
 COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build-stage --chown=nginx:nginx /app/dist /usr/share/nginx/html
