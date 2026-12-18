@@ -1,0 +1,11 @@
+.git
+.github
+.gitignore
+.env
+.env.*
+**/node_modules
+**/tests
+**/*.test.*
+**/*.spec.*
+*.pdf
+.DS_Store
